@@ -50,10 +50,23 @@ More detailed instructions, cookbooks and more are available at https://tunnelmo
         .arguments('[arg0]')
         .option('--set-api-key <apiKey>', 'Set your API key. After purchasing a subscription you can copy and paste the command shown on the page')
         .option('--unreserve-subdomain <subdomain>', 'Unreserve a subdomain, for example if the number of subdomains you have reserved exceeds your limit')
+        .option(
+            '--header-override <header>',
+            'Override or add a request header on the hop to your local server, e.g. --header-override "Host: example.test". Repeatable',
+            collectHeaderOverrides,
+            []
+        )
         .description('tmole - Share your local server with a Public URL')
         .action(dispatchCommand);
 
     program.parse(process.argv);
+}
+
+// Commander would otherwise keep only the last value when an option is repeated
+const collectHeaderOverrides = (value : string, previous : string[]) : string[] => {
+    previous.push(value);
+
+    return previous;
 }
 
 (async function() {

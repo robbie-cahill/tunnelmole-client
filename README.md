@@ -89,6 +89,23 @@ Sometimes, it can be useful to have a domain that does not change frequently. To
 If you are using the hosted service (which is the default) and you want to use a custom subdomain you'll need to purchase a subscription [Learn More](https://dashboard.tunnelmole.com?utm_source=tunnelmoleClientNPM).
 
 Otherwise, you can self host. To learn more go to the [Tunnelmole Service](https://github.com/robbie-cahill/tunnelmole-service/) GitHub repo.
+
+#### Overriding request headers
+Some local applications choose a site, vhost or tenant based on the `Host` header, or expect headers
+that Tunnelmole does not have. Use `--header-override` to override or add request headers on the hop
+from the Tunnelmole client to your local server. The option is repeatable.
+
+```
+tmole 3001 as testsite.tunnelmole.net --header-override "Host: example.test" --header-override "User-Agent: my-app"
+```
+
+Values are split on the first `:` only, so an override such as `Authorization: Bearer a:b:c` keeps its full value.
+
+Things to be aware of:
+- Overrides only affect requests sent from the client to `localhost:<port>`. They do **not** change your public hostname or TLS certificate. `--header-override "Host: example.test"` will not make `https://example.test` point at your tunnel.
+- A local application that generates absolute URLs, redirects, cookies or `ALLOWED_HOSTS` checks from the overridden `Host` will use the overridden value. If your framework honours `X-Forwarded-Host`, prefer `--header-override "X-Forwarded-Host: example.test"` for a less invasive change.
+- Framing and hop-by-hop headers such as `Content-Length`, `Transfer-Encoding`, `Connection`, `Upgrade`, `Keep-Alive`, `TE`, `Trailer` and `Proxy-*` cannot be overridden because the client manages them.
+
 ### Using Tunnelmole as a dependency in your code
 To use Tunnelmole as a dependency for your project you need Node 16.10 or later.
 
@@ -131,6 +148,17 @@ const url = await tunnelmole({
 ```
 
 Again if you are using the hosted service (which is the default) and you want to use a custom subdomain you'll need to purchase a subscription [Learn More](https://dashboard.tunnelmole.com?utm_source=tunnelmoleClientNPM).
+
+To override or add request headers on the hop to your local server, pass `headerOverrides`:
+```javascript
+const url = await tunnelmole({
+    port: 3000,
+    headerOverrides: [
+        { name: 'Host', value: 'example.test' }
+    ]
+});
+```
+See [Overriding request headers](#overriding-request-headers) for the caveats. The same validation applies as for the command line option.
 
 Otherwise, you can self host. To learn more about this option go to the [Tunnelmole Service](https://github.com/robbie-cahill/tunnelmole-service/) GitHub repo.
 

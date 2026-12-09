@@ -57,6 +57,12 @@ app.get('/json', (request: Request, response: Response) => {
     response.send(data);
 });
 
+app.get('/host', (request: Request, response: Response) => {
+    response.send({
+        host: request.headers.host
+    });
+});
+
 app.post('/api-post', returnJsonPayloadHandler);
 app.put('/api-put', returnJsonPayloadHandler);
 

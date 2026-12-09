@@ -7,6 +7,7 @@ import { Options } from "../options.js";
 import chalk from 'chalk';
 import { requestLocal } from "../http/local-request.js";
 import { getStatusString } from "../http/status.js";
+import { applyHeaderOverrides } from "../http/header-overrides.js";
 
 /**
  * Forwarded requests are handled asynchronously, but this function is intentionally synchronous.
@@ -37,7 +38,7 @@ const forwardToLocalServer = async (forwardedRequestMessage : ForwardedRequestMe
         method,
         port: options.port,
         path: url,
-        headers
+        headers: applyHeaderOverrides(headers, options.headerOverrides ?? [])
     }, forwardedRequestMessage.body);
 
     const userAgentString = headers['User-Agent'] || "";

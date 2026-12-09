@@ -5,6 +5,7 @@ import { eventHandler, URL_ASSIGNED } from './events/event-handler.js';
 import { setUpAutoReconnect } from './websocket/setup-auto-reconnect.js';
 import { connect } from './websocket/connect.js';
 import { setIsCli } from './websocket/connection-info-service.js';
+import { validateHeaderOverrides } from './http/header-overrides.js';
 import detectPort from 'detect-port';
 import chalk from 'chalk';
 
@@ -27,6 +28,10 @@ export default async function tunnelmole(
         return "We are simply setting the API key here. No need to set up a tunnel";
     }
 
+    if (options.headerOverrides !== undefined && options.headerOverrides.length > 0) {
+        options.headerOverrides = validateHeaderOverrides(options.headerOverrides);
+    }
+
     const availablePort = await detectPort(options.port);
     if (availablePort == options.port) {
         console.warn(
@@ -41,6 +46,10 @@ ${chalk.yellow.bold(`
         );
 
         process.exit(1);
+    }
+
+    if (options.headerOverrides !== undefined && options.headerOverrides.length > 0) {
+        console.info(`Applying header overrides: ${options.headerOverrides.map((override) => override.name).join(', ')}`);
     }
 
     const websocket = await connect(options);

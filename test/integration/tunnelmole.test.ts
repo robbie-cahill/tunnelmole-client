@@ -10,6 +10,7 @@ import { ROOT_DIR } from "../../src/filesystem/constants";
 import zlib from 'zlib';
 import { promisify } from 'util';
 import { nanoid } from 'nanoid';
+import { parseHeaderOverrides } from "../../src/http/header-overrides.js";
 
 const gzip = promisify(zlib.gzip);
 
@@ -40,7 +41,10 @@ describe("Tunnelmole integration tests", () => {
 
         url = await tunnelmole({
             port,
-            domain
+            domain,
+            // The tunnel is shared by the suite, so configure the override here for the
+            // single integration test that asserts it rather than starting a second tunnel
+            headerOverrides: parseHeaderOverrides(['Host: example.test'])
         });
      
         // Rewrite the URL for local testing to be plain http and include the default port
@@ -78,6 +82,12 @@ describe("Tunnelmole integration tests", () => {
         const response = await fetch(url + '/json')
         const json = await response.json();
         expect(json.test).toEqual('test');
+    });
+
+    it("Gets the overridden Host header", async() => {
+        const response = await fetch(url + '/host')
+        const json = await response.json();
+        expect(json.host).toEqual('example.test');
     });
 
     it("API style POST with JSON request/response", async() => {
