@@ -19,6 +19,7 @@ describe("Tunnelmole integration tests", () => {
     const port = 3001;
     let url: string;
 
+    // Production WebSocket setup can occasionally exceed Jest's default 5s timeout.
     beforeAll(async () => {
         // Start Tunnelmole, the URL will tunnel to `localhost:${port}`
         const isLocal = config.hostip.endpoint === 'ws://localhost:8081';
@@ -51,7 +52,7 @@ describe("Tunnelmole integration tests", () => {
         if (isLocal) {
             url = 'http://testsite.localhost:8001'
         }
-    })
+    }, 30000)
 
     it("POST with gzip-encoded body", async () => {
         const body = JSON.stringify({ test: "gzip-test" });
